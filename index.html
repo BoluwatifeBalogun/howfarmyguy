@@ -38,11 +38,12 @@
       <a href="#home" data-pic="man">Home</a>
       <a href="#check-in" data-pic="young">Check in</a>
       <a href="#week" data-pic="brothers">The week</a>
+      <a href="#impact" data-pic="work">Our impact</a>
       <a href="#next" data-pic="trio">2027</a>
       <a href="#movement" data-pic="boy">The movement</a>
     </nav>
     <div class="pics" aria-hidden="true">
-      <img data-k="man" class="on" src="img/laugh.webp" alt=""><img data-k="young" src="img/young.webp" alt=""><img data-k="brothers" src="img/brothers.webp" alt=""><img data-k="trio" class="fit" src="img/trio.webp" alt=""><img data-k="boy" src="img/boy.webp" alt="">
+      <img data-k="man" class="on" src="img/laugh.webp" alt=""><img data-k="young" src="img/young.webp" alt=""><img data-k="brothers" src="img/brothers.webp" alt=""><img data-k="trio" class="fit" src="img/trio.webp" alt=""><img data-k="work" src="img/work.webp" alt=""><img data-k="boy" src="img/boy.webp" alt="">
     </div>
   </div>
   <div class="bar">
@@ -66,6 +67,7 @@
       <div class="glasses" aria-hidden="true"><div class="eye"></div><div class="nose"></div><div class="eye"></div></div>
       <div class="shade"></div>
       <div class="say">
+        <a class="chip js-member" href="#next" hidden><i></i><i></i><span>2027 membership is open</span></a>
         <h1>How far, my guy?</h1>
         <p>We are a movement that sees, hears and strengthens men. So answer honestly. This one is not small talk.</p>
         <div class="row">
@@ -108,6 +110,12 @@
       <img class="art trio" src="img/trio.webp" alt="Illustration of three young men with glowing yellow eyes, one holding a camera" loading="lazy"></article>
   </section>
 
+  <section class="proof">
+    <h2>What we did in 2026</h2>
+    <ul id="proof"></ul>
+    <a class="btn dark" href="#impact">See the events</a>
+  </section>
+
   <section class="founder">
     <blockquote>As a man, I know what it feels like to bottle things up. I started this to create a space for honesty, for value, for growth, and to tell guys that they are seen, valued, and not alone.</blockquote>
     <p><b>Omobukola Peter</b>, Founder and President</p>
@@ -144,7 +152,7 @@
   <section class="askbox green" id="ask">
     <div>
       <h2>Bro, I get you</h2>
-      <p>Thursday is for the question you cannot ask anywhere else. Write it here. We hide names, numbers and handles as you type, so nothing points back to you or anyone else.</p>
+      <p>Thursday is for the question you cannot ask anywhere else. Write it here. We hide names, numbers and handles as you type, so you do not give away who you are by mistake.</p>
       <p class="soft">Nothing you type is saved or sent by this page.</p>
     </div>
     <form id="askForm">
@@ -152,16 +160,40 @@
       <textarea id="askText" rows="6" maxlength="700" placeholder="Say it how you would say it to a guy you trust."></textarea>
       <div id="askHelp" class="support" hidden></div>
       <div class="out"><h3 id="askOutH">What we will see</h3><p id="askOut" aria-live="polite">Your question will show here, cleaned up.</p><p class="found" id="askFound"></p></div>
+      <a class="btn" id="askGo" href="#" target="_blank" rel="noopener" hidden>Copy and open NGL</a>
       <button class="btn" type="submit" id="askBtn">Copy my question</button>
       <p class="soft" id="askNote" role="status"></p>
+      <div class="ngl" id="askNgl" hidden><p><b>On NGL:</b> paste your question in the box and send. Ignore the sample questions it shows.</p><p><b>What NGL can see:</b> not your name, but it may pass on your rough location and phone type. It is for people over 18. If you are younger, take your question to an adult you trust.</p></div>
     </form>
   </section>
 </div>
 
 <!-- ============ 2027 ============ -->
 <div class="view" id="v-next" data-title="2027" hidden>
+  <section class="join green js-member" hidden>
+    <div class="join-top">
+      <h1>Join the brotherhood</h1>
+      <div class="left"><b id="mb-n"></b><span id="mb-t"></span></div>
+    </div>
+    <div class="join-body">
+      <div>
+        <h2>Pick your two teams</h2>
+        <p>Every member belongs to a primary team and a secondary team. Tap the two you want, then choose the same ones in the form.</p>
+        <div class="teams" id="teams"></div>
+        <p id="teamNote" aria-live="polite"></p>
+        <div class="row"><a class="btn shimmer" id="memberBtn" href="#">Apply for membership</a></div>
+        <p class="soft">Open to male applicants only. The form asks for your name, WhatsApp number, email, age range, city and what you do.</p>
+      </div>
+      <ul class="get">
+        <li>Build capacity and develop valuable skills</li>
+        <li>Build real relationships with other young men</li>
+        <li>Take part in outreaches and community projects</li>
+        <li>Get leadership, networking and personal development opportunities</li>
+      </ul>
+    </div>
+  </section>
   <section class="yr">
-    <h1>Our biggest year yet</h1>
+    <h2 class="as-h1">Our biggest year yet</h2>
     <ul class="big" id="big">
       <li data-img="laugh">Men’s Conference 2027</li>
       <li data-img="young">For Boys and Men Magazine <small>Maiden edition</small></li>
@@ -190,6 +222,26 @@
       <a href="https://wa.me/2349028066655"><b>Peter</b><span>+234 902 806 6655</span><em>Message on WhatsApp</em></a>
       <a href="https://wa.me/2349011377117"><b>Destiny</b><span>+234 901 137 7117</span><em>Message on WhatsApp</em></a>
     </div>
+  </section>
+</div>
+
+<!-- ============ IMPACT ============ -->
+<div class="view" id="v-impact" data-title="Our impact" hidden>
+  <section class="im">
+    <h1>This is what 2026 looked like</h1>
+    <p class="lead">Every pair of glasses is one place filled at an HFMG event. Tap a number to find them.</p>
+    <div class="reach" id="reach"></div>
+    <svg id="crowd" role="img"></svg>
+    <p class="soft" id="crowdNote"></p>
+  </section>
+  <section class="evs white">
+    <h2>Three days we will not forget</h2>
+    <div id="events"></div>
+  </section>
+  <section class="hands">
+    <h2 id="handsH"></h2>
+    <ul id="partners"></ul>
+    <div class="row"><a class="btn dark" href="#next">Join us in 2027</a></div>
   </section>
 </div>
 
@@ -232,7 +284,7 @@
     <p class="f-line">Ask one guy today.</p>
     <a class="btn dark js-send" href="https://wa.me/">Send a How far</a>
     <div class="cols">
-      <div><h3>Go to</h3><a href="#check-in">Check in</a><a href="#week">The week</a><a href="#next">2027</a><a href="#movement">The movement</a></div>
+      <div><h3>Go to</h3><a href="#check-in">Check in</a><a href="#week">The week</a><a href="#impact">Our impact</a><a href="#next">2027</a><a href="#movement">The movement</a></div>
       <div><h3>Follow</h3><a href="https://www.instagram.com/howfarmyguy_">Instagram, @howfarmyguy_</a><a href="https://x.com/howfarmyguy_">X, @howfarmyguy_</a></div>
       <div><h3>Talk to us</h3><a href="https://wa.me/2349028066655">Peter, +234 902 806 6655</a><a href="https://wa.me/2349011377117">Destiny, +234 901 137 7117</a></div>
       <div><h3>Need help right now?</h3><a href="tel:08008002000">Safe Place Nigeria, 0800 800 2000</a><a href="tel:08000787746">SURPIN, 0800 078 7746</a><a href="tel:112">Emergency, 112</a></div>
@@ -248,6 +300,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="js/config.js"></script>
+<script src="js/events.js"></script>
 <script src="js/logic.js"></script>
 <script src="js/site.js"></script>
 </body>

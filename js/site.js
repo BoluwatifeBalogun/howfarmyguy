@@ -24,7 +24,7 @@
   for (const a of $$('.js-send')) a.href = 'https://wa.me/?text=' + encodeURIComponent(howfar);
 
   /* ---------- Pages and the scribble transition ---------- */
-  const views = ['home', 'check-in', 'week', 'next', 'movement'], wipe = $('.wipe');
+  const views = ['home', 'check-in', 'week', 'impact', 'next', 'movement'], wipe = $('.wipe');
   let current = 'home', busy = false, pendingMood = null;
   const wanted = () => { const h = location.hash.slice(1); return views.includes(h) ? h : 'home'; };
   function show(v) {
@@ -36,6 +36,7 @@
     scrollTo(0, 0);
     if (v === 'check-in') startCheckin();
     if (v === 'home') layoutHero();
+    if (v === 'impact') drawCrowd();
     onScroll();
   }
   async function go() {
@@ -248,11 +249,11 @@
   openDay(todayKey);
 
   /* ---------- Anonymous question ---------- */
-  const box = $('#askText'), note = $('#askNote'), hasForm = /^https:\/\//.test(CFG.askFormUrl);
+  const box = $('#askText'), note = $('#askNote'), go2 = $('#askGo'), linked = /^https:\/\//.test(CFG.askUrl);
   let clean = '';
   $('#askHelp').innerHTML = supportHTML('What you wrote sounds heavy, and it matters now, not on Thursday. Please call one of these people.');
-  if (hasForm) $('#askBtn').textContent = 'Copy and open the form';
-  else note.textContent = 'The team’s anonymous form is not linked here yet. For now, copy your cleaned question. A direct message to @howfarmyguy_ will show your account name.';
+  if (linked) { go2.href = CFG.askUrl; go2.hidden = $('#askNgl').hidden = false; $('#askBtn').hidden = true; }
+  else note.textContent = 'The team’s anonymous box is not linked here yet. For now, copy your cleaned question. A direct message to @howfarmyguy_ will show your account name.';
   box.oninput = () => {
     const g = H.guard(box.value.trim()); clean = g.text;
     $('#askOut').innerHTML = clean ? esc(clean).replace(/\[(name|number|email|handle|link)\]/g, '<mark>$1 hidden</mark>') : 'Your question will show here, cleaned up.';
@@ -264,9 +265,79 @@
     e.preventDefault();
     if (!clean) { note.textContent = 'Write your question first.'; box.focus(); return; }
     const ok = await copy(clean);
-    note.textContent = ok ? (hasForm ? '' : 'Copied. Your cleaned question is ready to paste.') : 'Copy did not work here. Press and hold the cleaned text above to copy it.';
-    if (ok && hasForm) { note.innerHTML = 'Copied. '; const a = document.createElement('a'); a.href = CFG.askFormUrl; a.textContent = 'Open the anonymous form and paste it.'; note.append(a); }
+    note.textContent = ok ? 'Copied. Your cleaned question is ready to paste.' : 'Copy did not work here. Press and hold the cleaned text above to copy it.';
   };
+  // A plain link, so the new tab always opens. The copy starts in the same tap.
+  go2.onclick = e => {
+    if (!clean) { e.preventDefault(); note.textContent = 'Write your question first.'; box.focus(); return; }
+    copy(clean).then(ok => { note.textContent = ok ? 'Copied. Paste it on NGL and send.' : 'Copy did not work here. Press and hold the cleaned text above to copy it.'; });
+  };
+
+  /* ---------- Impact ---------- */
+  const IM = window.HFMG_IMPACT, crowd = $('#crowd'), seats = IM.reach.reduce((a, r) => a + r.n, 0);
+  $('#proof').innerHTML = [...IM.reach, { show: String(IM.volunteers), text: 'volunteers who showed up' }].map(r => `<li><b data-n="${esc(r.show)}">${esc(r.show)}</b>${esc(r.text)}</li>`).join('');
+  $('#reach').innerHTML = IM.reach.map(r => `<button type="button" data-k="${r.key}" aria-pressed="false"><b>${esc(r.show)}</b>${esc(r.text)}</button>`).join('');
+  $('#crowdNote').textContent = `At least ${seats} places filled, with ${IM.volunteers} volunteers behind them. Someone who came twice is counted twice.`;
+  crowd.setAttribute('aria-label', `${seats} pairs of glasses, one for each place filled: ` + IM.reach.map(r => `${r.show} ${r.text}`).join(', '));
+  let crowdCols = 0;
+  function drawCrowd() {
+    const w = crowd.clientWidth; if (!w) return;
+    const cols = Math.max(15, Math.min(33, Math.round(w / 34))); if (cols === crowdCols) return; crowdCols = cols;
+    const rows = Math.ceil(seats / cols); let i = 0;
+    crowd.setAttribute('viewBox', `0 0 ${cols * 24} ${rows * 17}`);
+    crowd.innerHTML = IM.reach.map(r => `<g class="k-${r.key}" data-k="${r.key}">` + Array.from({ length: r.n }, () => { const x = i % cols * 24 + 2, y = Math.floor(i / cols) * 17 + 4; i++; return `<path style="--d:${(i % 23) * 40}ms" d="M${x + 2.5} ${y}h4a2.5 2.5 0 0 1 2.5 2.5v.6h2v-.6a2.5 2.5 0 0 1 2.5-2.5h4a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5v-1h-2v1a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5v-3a2.5 2.5 0 0 1 2.5-2.5z"/>`; }).join('') + '</g>').join('');
+  }
+  new ResizeObserver(drawCrowd).observe(crowd);
+  $('#reach').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true';
+    $$('#reach button').forEach(x => x.setAttribute('aria-pressed', on && x === b)); crowd.dataset.pick = on ? b.dataset.k : '';
+  };
+  const ART = {
+    call: a => `<div class="a-call"><i></i><i></i><i></i><h4>${esc(a.title)}</h4><p>${esc(a.sub)}</p></div>`,
+    book: a => `<div class="a-book"><h4>${esc(a.title)}</h4><p>${esc(a.sub)}</p></div>`,
+    tests: a => `<div class="a-tests"><h4>${esc(a.title)}</h4><ul>${a.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`
+  };
+  const pic = p => `<img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy">`;
+  $('#events').innerHTML = IM.events.map((v, i) => {
+    const d = new Date(v.date + 'T12:00:00Z'), f = o => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+    return `<article class="ev k-${v.key}"><div class="ev-art">${v.photos.length ? pic(v.photos[0]) : ART[v.art.type](v.art)}</div><div class="ev-txt">
+      <p class="when"><b>${f({ day: 'numeric' })}</b><span>${f({ month: 'long' })}<br>${f({ year: 'numeric' })}</span></p>
+      <h3>${esc(v.name)}</h3><p class="where">${esc(v.place)}</p>${v.story.map(t => `<p>${esc(t)}</p>`).join('')}
+      <dl>${v.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>
+      ${v.photos.length > 1 ? `<div class="shots snap" id="shots-${i}" tabindex="0" aria-label="Photos from ${esc(v.name)}"><div class="tile">${ART[v.art.type](v.art)}</div>${v.photos.slice(1).map(pic).join('')}</div>${v.credit ? `<p class="soft credit">${esc(v.credit)}</p>` : ''}` : ''}</article>`;
+  }).join('');
+  $('#handsH').textContent = `${IM.partners.length} partners made it possible`;
+  $('#partners').innerHTML = IM.partners.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
+  // Numbers count up the first time they come into view. The real figure is always in the page first.
+  if (!still) {
+    const ticker = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) {
+      ticker.unobserve(e.target); const b = e.target, end = b.dataset.n, n = parseInt(end, 10), t0 = performance.now();
+      const run = t => { const p = clamp((t - t0) / 1100); b.textContent = p < 1 ? Math.round(n * (1 - (1 - p) ** 4)) : end; if (p < 1) requestAnimationFrame(run); }; requestAnimationFrame(run);
+    } }, { threshold: .6 });
+    for (const b of $$('#proof b')) ticker.observe(b);
+  }
+
+  /* ---------- Membership ---------- */
+  const mb = H.membership(CFG, now);
+  if (mb.open) {
+    for (const e of $$('.js-member')) e.hidden = false;
+    $('#mb-n').textContent = mb.days || 'Today';
+    $('#mb-t').textContent = mb.days ? `${mb.days === 1 ? 'day' : 'days'} left. Closes ${mb.date}.` : 'Last day. Closes at midnight.';
+    $('#memberBtn').href = CFG.memberUrl;
+    const TEAMS = ['Finance and Partnerships', 'People and Community', 'Programmes and Impact', 'Publicity, Relations and Communications', 'Research, Advocacy and Policy', 'Editorial Board', 'Creative Team'];
+    let mine = [];
+    $('#teams').innerHTML = TEAMS.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="false"><span>${t}</span><em></em></button>`).join('');
+    const showTeams = () => {
+      for (const b of $$('#teams button')) { const n = mine.indexOf(+b.dataset.i); b.setAttribute('aria-pressed', n >= 0); $('em', b).textContent = ['Primary', 'Secondary'][n] || ''; }
+      $('#teamNote').textContent = mine.length === 2 ? `Primary: ${TEAMS[mine[0]]}. Secondary: ${TEAMS[mine[1]]}.` : mine.length ? 'Good. Now tap your secondary team.' : 'Your first tap is your primary team.';
+    };
+    $('#teams').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+      if (mine.includes(i)) mine = mine.filter(x => x !== i); else if (mine.length < 2) mine.push(i); else return toast('Two teams only. Tap one to remove it.');
+      showTeams();
+    };
+    showTeams();
+  }
 
   /* ---------- 2027 ---------- */
   const float = $('#float'); let fx = 0, fy = 0, tx = 0, ty = 0, fr = 0;

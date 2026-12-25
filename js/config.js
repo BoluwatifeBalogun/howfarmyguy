@@ -1,8 +1,12 @@
 /* Everything the team will want to change, in one place. */
 window.HFMG_CONFIG = {
-  // Paste the link of a Google Form (with "collect emails" OFF) to open the
-  // anonymous question box. Leave empty and visitors can only copy their question.
-  askFormUrl: '',
+  // Where anonymous questions go (HFMG's NGL inbox). Leave empty and visitors
+  // can only copy their question.
+  askUrl: 'https://ngl.link/howfarmyguy/pix',
+
+  // Membership. The call shows until the closing time, then takes itself down.
+  memberUrl: 'https://forms.gle/A9paimiP4A2S1Aom6',
+  memberCloses: '2027-01-10T23:59:59+01:00',
 
   // Director applications. All times are Lagos time.
   applyUrl: 'https://forms.gle/bFnpkVGqAj2c5qXv8',

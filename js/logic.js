@@ -78,12 +78,21 @@
   /* 4. Applications status. */
   function applications(cfg, now) {
     const t = +now;
-    if (t <= Date.parse(cfg.applyCloses)) return { key: 'open', step: 0, text: 'Applications are open.' };
-    if (t <= Date.parse(cfg.interviewsEnd)) return { key: 'interviews', step: 2, text: 'Applications have closed. Virtual interviews are on.' };
-    if (t < Date.parse(cfg.termBegins)) return { key: 'closed', step: 3, text: 'Applications and interviews have closed. The term begins January 2027.' };
+    if (t <= Date.parse(cfg.applyCloses)) return { key: 'open', step: 0, text: 'Director applications are open.' };
+    if (t <= Date.parse(cfg.interviewsEnd)) return { key: 'interviews', step: 2, text: 'Director applications have closed. Virtual interviews are on.' };
+    if (t < Date.parse(cfg.termBegins)) return { key: 'closed', step: 3, text: 'Director applications and interviews have closed. The term begins January 2027.' };
     return { key: 'term', step: 3, text: 'The 2027 term is under way.' };
   }
 
-  const api = { SESSIONS, lagos, sessionFor, daysUntil, nextMensDay, match, guard, distressed, applications };
+  /* 5. Membership call: open until the deadline, counting Lagos days. */
+  function membership(cfg, now) {
+    const end = new Date(cfg.memberCloses);
+    if (!cfg.memberUrl || isNaN(end) || +now > +end) return { open: false };
+    const day = d => { const t = lagos(d); return Date.UTC(t.y, t.m, t.d); };
+    const days = Math.round((day(end) - day(now)) / DAY), d = new Date(day(end));
+    return { open: true, days, date: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', '') };
+  }
+
+  const api = { membership, SESSIONS, lagos, sessionFor, daysUntil, nextMensDay, match, guard, distressed, applications };
   if (typeof module !== 'undefined') module.exports = api; else root.HFMG = api;
 })(this);
